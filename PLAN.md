@@ -20,15 +20,35 @@ plays the parts the room uses, plus an importer for the pack's own files.
 | JEI | recipe lookup | JEI for Horizon |
 | the rest (libraries, HUD and tweak mods) | nothing the room needs | left out |
 
+## Where the numbers come from
+
+Read from the pack's own files and from the data and recipe code of the mods it uses, without running them:
+
+- EMC: ProjectE's default tables (vanilla items, metals), its rule that ores and dusts have no EMC, the pack's
+  `custom_emc.json`, and the recipes left after the pack's scripts (so a red matter block has no recipe and no
+  EMC, a time watch is 568,512, magenta matter is 1,449,984 and each tier nine times the last).
+- EMC a second: `projectex.cfg` (fading collector 6.7108864e8, final power flower 4.8e13) and the time watch's
+  pedestal bonus of 18 in `ProjectE.cfg`.
+- Machines: Thermal Expansion's furnace (2,000 energy an item at 20 a tick, tiers at 1, 1.5, 2.5, 4 and 6 times
+  the power, the ore augment's doubled ore for half the energy again), Ender IO's SAG mill and alloy smelter
+  (30 a tick with a basic capacitor, 150 with an octadic one; 3,600 an ore; the mill's outputs and chances; the
+  End Steel grinding ball), Thermal Dynamics' servos (8 items every 60 ticks, 64 every 10).
+- Recipes of the base mods that the room needs and the scripts leave alone: the philosopher's stone and the
+  three fuels, dark and red matter, magenta matter, the time watch, the basic capacitor, manaweave cloth,
+  storage blocks.
+
 ## Differences from the original
 
-- Machines have no screens: right click loads and unloads them, and they need no power.
+- Machines have no screens: right click loads and unloads them. They need no power, but run at the pace the
+  original gives them with power to spare.
 - Conduits are ducts you switch on; the item collector needs no filter.
-- Hammers break one block at a time.
-- EMC values for vanilla items and the cost of the matter tiers are this port's own, so the pace of the later
-  rooms will differ from the original.
+- Hammers break one block at a time, and tools do not wear out.
+- An alloy smelter smelts one stack at a time, not three.
+- Left out of the crusher: cobblestone as a by-product of ore, and nickel from iron ore.
+- The catalyst stone's item-for-item conversions (iron to gold and the like) are not there.
 - The world around the room is a normal Overworld, not a void.
 
 ## Status
 
-Playable from a new world. Checked in game through the first steps of the first room only.
+Playable from a new world of the launcher's IncrementalCraft profile. Checked in game through the first steps
+of the first room, the corrected values at the table, and one crusher line in the second room.

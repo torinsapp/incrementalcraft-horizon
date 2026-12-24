@@ -1,13 +1,17 @@
-"""Turn your own copy of the IncrementalCraft pack into the files the Incremental mod reads.
+"""Turn your own copy of the IncrementalCraft pack into what the Incremental mod and the launcher read.
 
-    python -I tools/import_pack.py PACK.zip [--out <instance home>/config/incremental]
+    python -I tools/import_pack.py PACK.zip [--home <game folder>]
 
 Reads from the pack zip (nothing is unpacked or run):
 
-  overrides/config/voidislandcontrolstructures/*.nbt   the room         -> layout.txt
-  overrides/scripts/*.zs                               the recipes      -> recipes/*.json
-  overrides/config/ftbquests/normal/chapters           the quests       -> guide.txt
-  overrides/config/ProjectE/custom_emc.json            EMC overrides    -> emc.txt
+  overrides/config/voidislandcontrolstructures/*.nbt   the room         -> config/incremental/layout.txt
+  overrides/config/ftbquests/normal/chapters           the quests       -> config/incremental/guide.txt
+  overrides/config/ProjectE/custom_emc.json            EMC overrides    -> config/incremental/emc.txt
+  overrides/scripts/*.zs                               the recipes      -> new-world-datapacks/incrementalcraft/
+
+The game folder is the launcher's profile for the imported pack unless --home names another. The
+recipes go in as a data pack for new worlds: that is also what lets the launcher start the
+profile, which it refuses while nothing of the pack is there.
 
 The pack is its author's work and stays yours to download: none of it is in this repository,
 and what this tool writes goes to your game folder only. The tables below only say which 26.3
@@ -350,13 +354,19 @@ def emc(text):
     return "\n".join(dict.fromkeys(lines)) + "\n"
 
 
+# 26.3's data pack format.
+PACK_FORMAT = 121
+DATAPACK = "incrementalcraft"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pack", help="the IncrementalCraft zip, as downloaded")
-    ap.add_argument("--out", default=os.path.expandvars(
-        r"%APPDATA%\horizon\instances\incrementalcraft-horizon\config\incremental"))
+    ap.add_argument("--home", default=os.path.expandvars(r"%APPDATA%\horizon\ports\incrementalcraft\home"),
+                    help="the game folder to write to (default: the launcher's profile of the imported pack)")
     a = ap.parse_args()
-    out = Path(a.out)
+    home = Path(a.home)
+    out = home / "config" / "incremental"
     with zipfile.ZipFile(a.pack) as z:
         names = z.namelist()
         read = lambda n: z.read(n)
@@ -371,16 +381,29 @@ def main():
         emc_text = emc(read(emc_name).decode("utf-8")) if emc_name else ""
     found = recipes(scripts)
     guide_text = guide(quests)
-    (out / "recipes").mkdir(parents=True, exist_ok=True)
-    for old in (out / "recipes").glob("*.json"):
-        old.unlink()
-    for stem, recipe in found:
-        (out / "recipes" / f"{stem}.json").write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
     (out / "layout.txt").write_text(layout_text, encoding="utf-8", newline="\n")
     (out / "guide.txt").write_text(guide_text, encoding="utf-8", newline="\n")
     (out / "emc.txt").write_text(emc_text, encoding="utf-8", newline="\n")
-    print(f"wrote {out}: layout {layout_text.count(chr(10))} lines, {len(found)} recipes, "
-          f"guide {guide_text.count('quest' + chr(9))} entries, emc {emc_text.count(chr(10)) - 1} values")
+    # Recipes used to go to config/incremental/recipes; a data pack replaces them.
+    old = out / "recipes"
+    if old.is_dir():
+        for f in old.glob("*.json"):
+            f.unlink()
+        old.rmdir()
+    pack = home / "new-world-datapacks" / DATAPACK
+    folder = pack / "data" / DATAPACK / "recipe"
+    folder.mkdir(parents=True, exist_ok=True)
+    for f in folder.glob("*.json"):
+        f.unlink()
+    meta = {"pack": {"description": "IncrementalCraft's recipes, from your copy of the pack",
+                     "pack_format": PACK_FORMAT, "min_format": PACK_FORMAT, "max_format": PACK_FORMAT}}
+    (pack / "pack.mcmeta").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for stem, recipe in found:
+        (folder / f"{stem}.json").write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {home}: layout {layout_text.count(chr(10))} lines, guide "
+          f"{guide_text.count('quest' + chr(9))} entries, emc {emc_text.count(chr(10)) - 1} values, "
+          f"{len(found)} recipes in the data pack new-world-datapacks/{DATAPACK}")
     if unknown:
         print("no stand-in for:", ", ".join(sorted(unknown)))
     return 0
