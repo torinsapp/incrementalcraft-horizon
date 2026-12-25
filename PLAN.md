@@ -22,11 +22,13 @@ plays the parts the room uses, plus an importer for the pack's own files.
 
 ## Where the numbers come from
 
-Read from the pack's own files and from the data and recipe code of the mods it uses, without running them:
+The EMC values are ProjectE's own: the original pack was run once as a local Forge 1.12.2 server with
+`pregenerate` on in `ProjectE/mapping.cfg`, and every item of this port was compared with the table it wrote. The
+rest is read from the pack's files and from the data and code of the mods it uses.
 
-- EMC: ProjectE's default tables (vanilla items, metals), its rule that ores and dusts have no EMC, the pack's
-  `custom_emc.json`, and the recipes left after the pack's scripts (so a red matter block has no recipe and no
-  EMC, a time watch is 568,512, magenta matter is 1,449,984 and each tier nine times the last).
+- EMC: ores, dusts, kits, augments, capacitors and red matter blocks have none; a time watch is 568,512, magenta
+  matter 1,449,984 and each tier nine times the last. Vanilla items that a 26.3 recipe makes for less than their
+  1.12 value are left without one, and so are tools and armour.
 - EMC a second: `projectex.cfg` (fading collector 6.7108864e8, final power flower 4.8e13) and the time watch's
   pedestal bonus of 18 in `ProjectE.cfg`.
 - Machines: Thermal Expansion's furnace (2,000 energy an item at 20 a tick, tiers at 1, 1.5, 2.5, 4 and 6 times
@@ -50,5 +52,7 @@ Read from the pack's own files and from the data and recipe code of the mods it 
 
 ## Status
 
-Playable from a new world of the launcher's IncrementalCraft profile. Checked in game through the first steps
-of the first room, the corrected values at the table, and one crusher line in the second room.
+Playable from a new world of the launcher's IncrementalCraft profile. Each station of the four rooms, the tools
+that open them and every guide entry were checked in game; the list is in the Incremental mod's README. Worlds
+made before the chests were filled (22 glowstone, the pocket table and the watch in the red room's chest) have
+empty ones: start a new world.

@@ -131,6 +131,18 @@ def state(name, props):
     return None
 
 
+def adventure(stack):
+    """What a 1.12 stack may be placed on or break in adventure mode, as 26.3 components in SNBT
+    (with the space before them), or nothing."""
+    tag = stack.get("tag") or {}
+    comps = {}
+    for key, comp in (("CanPlaceOn", "minecraft:can_place_on"), ("CanDestroy", "minecraft:can_break")):
+        blocks = [new for old in tag.get(key, []) for new in BLOCK_LISTS.get(old, [old])]
+        if blocks:
+            comps[comp] = [{"blocks": blocks}]
+    return " " + json.dumps(comps, separators=(",", ":")) if comps else ""
+
+
 def layout(raw):
     d = nbtread.read_nbt(raw)
     palette = d["palette"]
@@ -165,7 +177,7 @@ def layout(raw):
             for it in sorted(nbt["Items"], key=lambda i: i.get("Slot", 0)):
                 new_item = item(it["id"], it.get("Damage", 0))
                 if new_item and slot < 27:
-                    out.append(("items", pos, f"{slot} {it.get('Count', 1)} {new_item}"))
+                    out.append(("items", pos, f"{slot} {it.get('Count', 1)} {new_item}{adventure(it)}"))
                     slot += 1
         if name == "thermalexpansion:machine":
             out.append(("int", pos, f"Auto {int(nbt.get('EnableOut', 1))}"))
