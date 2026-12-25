@@ -15,7 +15,7 @@ plays the parts the room uses, plus an importer for the pack's own files.
 | Botania | creative mana pool, open crate, a few items and tools | Incremental: Mana Pool, Open Crate, infused items, Glass Pick, Terra Pick |
 | Random Things | item collector, a chest, an ingot | Incremental: Item Collector, Ghost Ingot; a vanilla chest |
 | FTB Quests | the quest book | Incremental: Room Guide |
-| Void Island Control | the start structure in a void world | the room is built at 0, 200, 0 of an empty world (the importer's data pack makes the Overworld empty) |
+| Void Island Control | a copy of the start structure for every new player, in a void world | the same: rooms at height 200, 1,024 blocks apart, the first at 0, 200, 0 (the importer's data pack makes the Overworld empty) |
 | CraftTweaker scripts | recipes with adventure-mode rules | 26.3 recipe files with `can_place_on` and `can_break` |
 | JEI | recipe lookup | JEI for Horizon 0.4.10 (the version for this Nightly) |
 | the rest (libraries, HUD and tweak mods) | nothing the room needs | left out |
@@ -26,9 +26,10 @@ The EMC values are ProjectE's own: the original pack was run once as a local For
 `pregenerate` on in `ProjectE/mapping.cfg`, and every item of this port was compared with the table it wrote. The
 rest is read from the pack's files and from the data and code of the mods it uses.
 
-- EMC: ores, dusts, kits, augments, capacitors and red matter blocks have none; a time watch is 568,512, magenta
+- EMC: ores, metal dusts, kits, augments, capacitors and red matter blocks have none; a time watch is 568,512, magenta
   matter 1,449,984 and each tier nine times the last. Vanilla items that a 26.3 recipe makes for less than their
-  1.12 value are left without one, and so are tools and armour.
+  1.12 value are left without one, and so are tools and armour, except shears, the Chestplate of Plenty and the Red
+  Matter Maul.
 - EMC a second: `projectex.cfg` (fading collector 6.7108864e8, final power flower 4.8e13) and the time watch's
   pedestal bonus of 18 in `ProjectE.cfg`.
 - Power: the room's own line. A creative energy cell gives up to 25,000 a tick through 28 energy ducts, and each
@@ -47,8 +48,11 @@ rest is read from the pack's files and from the data and code of the mods it use
 - A machine's screen has one Output button, which sends what it makes into the block below, instead of a setting for
   each side. There are no redstone settings and no slot to charge items in.
 - The Alloy Smelter does the plain smelting the room uses, not the original's alloys.
-- A Servo works as soon as it is on a duct. A conduit has no screen: a click switches it on and off.
-- The Item Collector needs no filter.
+- A Servo works as soon as it is on a duct. A conduit has no screen: a click on the one that touches the drawer switches
+  the line on and off.
+- The Item Collector has no screen, so no filter and no range to set. It reaches five blocks, leaves an item lying for
+  two and a half seconds so that you can pick it up yourself, and a click switches it off and on.
+- The sash and the chestplate work while you carry them; there is nowhere to put them on.
 - A Watch of Hours works on a pedestal, not from a player's hotbar.
 - Hammers break one block at a time, and tools do not wear out.
 - The Catalyst Stone's item-for-item conversions (iron to gold and the like) are not there.
@@ -58,10 +62,17 @@ rest is read from the pack's files and from the data and code of the mods it use
 
 ## Status
 
-Playable from a new world of the launcher's IncrementalCraft profile. Each station of the four rooms, the tools
-that open them and every guide entry were checked in game; the list is in the Incremental mod's README. Nobody has
-played it from start to finish in one go yet.
+Playable from a new world of the launcher's IncrementalCraft profile, on Horizon Nightly 2026-12-20 (the
+[README](README.md) says how to get it). A script has played it from a new world to survival mode with nothing but what
+the rooms give, and every station, the tools that open the rooms and a world shared by several players were checked in
+game; the list is in the Incremental mod's README. Nobody has played it by hand from start to finish yet.
+
+Still to do: move the mod to the Nightlies for Minecraft 26.4.1.
 
 **Coming from Incremental 0.1.0:** that version had machines without screens and without power, and furnace, crusher
 and watch numbers that were off. Update the mod, run the importer again, and start a new world: a room built
 before has no power line, so its machines stand still.
+
+**Coming from 0.2.0:** update the mod and run the importer again; it brings the guide's new names and hints. A world
+goes on as it is. Horizon asks before it opens one that was saved with another version of a mod: "Back Up and Open"
+is the safe answer.

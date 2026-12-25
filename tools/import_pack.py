@@ -15,7 +15,7 @@ profile, which it refuses while nothing of the pack is there.
 
 The pack is its author's work and stays yours to download: none of it is in this repository,
 and what this tool writes goes to your game folder only. The tables below only say which 26.3
-block or item stands in for each 1.12 one.
+block or item stands in for each 1.12 one. Needs Python 3.10 or newer.
 """
 import argparse, json, os, re, sys, zipfile
 from pathlib import Path
@@ -284,6 +284,32 @@ def clean(text):
     return " ".join(str(text).replace("\t", " ").split())
 
 
+# What the quest texts call things, and what the same things are called here.
+NAMES = {
+    "ender io conduit": "Item Conduit", "sag mill": "Crusher", "resonant servo": "High-Speed Servo",
+    "advanced item collector": "Item Collector", "terrasteel": "Terra Block",
+    "ss tier terra shatterer": "Charged Terra Pick", "watch of flowing time": "Watch of Hours",
+    "auto-autput": "the Output button",
+}
+NAMES_RE = re.compile("|".join(map(re.escape, NAMES)), re.IGNORECASE)
+
+# Quests whose text asks for something that works differently here, and a line for each.
+CONDUIT = "On Horizon a conduit is never lost: a click switches it off, and the next one on again."
+NOTES = {
+    "6abaad17": [CONDUIT],
+    "8432197d": [CONDUIT, "The sash works from anywhere in your inventory."],
+    "c339c9ee": ["The chestplate works from anywhere in your inventory."],
+    "fa9ada03": ["On Horizon a servo has no redstone mode: it works at once."],
+    "c1838fe0": ["On Horizon a collector has no filter. It leaves what was just dropped alone for a moment, "
+                 "so that you can pick it up, and a click switches it off and on."],
+    "f53bb16c": ["On Horizon you can also click the duct with the better servo: the two are swapped."],
+}
+
+
+def quest_text(text):
+    return NAMES_RE.sub(lambda m: NAMES[m.group().lower()], clean(text))
+
+
 def guide(files):
     index = snbt.loads(files["index.snbt"])
     lines = []
@@ -300,12 +326,13 @@ def guide(files):
                 quests.append((path.split("/")[1][:-5], snbt.loads(text)))
         quests.sort(key=lambda q: (q[1].get("x", 0), q[1].get("y", 0)))
         for qid, q in quests:
-            lines.append(f"quest\t{qid}\t{clean(q.get('title', ''))}")
+            lines.append(f"quest\t{qid}\t{quest_text(q.get('title', ''))}")
             icon = None
             body = []
             if q.get("description"):
-                body.append(clean(q["description"]))
-            body += [clean(t) for t in q.get("text", []) if clean(t)]
+                body.append(quest_text(q["description"]))
+            body += [quest_text(t) for t in q.get("text", []) if clean(t)]
+            body += NOTES.get(qid, [])
             tasks, rewards = [], []
             for t in q.get("tasks", []):
                 if t.get("type") == "item" and t.get("items"):
@@ -372,24 +399,44 @@ VOID_WORLD = {
 }
 
 
+def profile_home():
+    """The game folder of the launcher's profile for the pack, where the launcher keeps it by default."""
+    if sys.platform == "win32":
+        data = Path(os.environ["APPDATA"])
+    elif sys.platform == "darwin":
+        data = Path.home() / "Library" / "Application Support"
+    else:
+        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return data / "horizon" / "ports" / "incrementalcraft" / "home"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pack", help="the IncrementalCraft zip, as downloaded")
-    ap.add_argument("--home", default=os.path.expandvars(r"%APPDATA%\horizon\ports\incrementalcraft\home"),
+    ap.add_argument("--home", type=Path, default=profile_home(),
                     help="the game folder to write to (default: the launcher's profile of the imported pack)")
     a = ap.parse_args()
-    home = Path(a.home)
+    home = a.home
+    if not home.parent.is_dir():
+        ap.error(f"there is no {home.parent}: import the pack in the launcher first, or name its game folder with --home")
+    if not zipfile.is_zipfile(a.pack):
+        ap.error(f"{a.pack} is not there or is not a zip: give the path of the pack as you downloaded it")
     out = home / "config" / "incremental"
     with zipfile.ZipFile(a.pack) as z:
         names = z.namelist()
         read = lambda n: z.read(n)
-        structure = next(n for n in names if "voidislandcontrolstructures/" in n and n.endswith(".nbt"))
+        structure = next((n for n in names if "voidislandcontrolstructures/" in n and n.endswith(".nbt")), None)
+        if structure is None:
+            ap.error(f"{a.pack} has no room in it: is it the IncrementalCraft zip?")
         layout_text = layout(read(structure))
         scripts = [(n, read(n).decode("utf-8", "replace")) for n in sorted(names)
                    if n.startswith("overrides/scripts/") and n.endswith(".zs")]
         root = "overrides/config/ftbquests/normal/chapters/"
         quests = {n[len(root):]: read(n).decode("utf-8", "replace") for n in names
                   if n.startswith(root) and n.endswith(".snbt")}
+        if "index.snbt" not in quests or not scripts:
+            ap.error(f"{a.pack} has the room, but no quests and recipes under overrides/: "
+                     "give the zip CurseForge offers, not an exported instance or a server folder")
         emc_name = next((n for n in names if n.endswith("ProjectE/custom_emc.json")), None)
         emc_text = emc(read(emc_name).decode("utf-8")) if emc_name else ""
     found = recipes(scripts)
