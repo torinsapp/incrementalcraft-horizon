@@ -7,17 +7,17 @@ plays the parts the room uses, plus an importer for the pack's own files.
 
 | In the pack | What the room uses | On Horizon |
 |---|---|---|
-| ProjectE, ProjectEX | EMC, transmutation table and tablet, personal link, collector, power flower, matter tiers, pedestal and time watch, a few tools | Incremental: stone table, pocket table, EMC link, EMC collector, EMC flower, matter, pedestal, time watch |
-| Storage Drawers (creative) | endless item sources | Incremental: source drawer |
-| Thermal Dynamics | item ducts and servos | Incremental: item duct, servo, fast servo |
-| Thermal Expansion, Thermal Foundation | redstone furnace, upgrade kits, augment, ores, hammers | Incremental: furnace, kits, ore augment, tin and silver ore, hammers |
-| Ender IO | SAG mill, alloy smelter, capacitors, conduits, lit glass | Incremental: crusher, alloy smelter, capacitors, conduit; stained glass with light blocks |
-| Botania | creative mana pool, open crate, a few items and tools | Incremental: mana pool, open crate, infused items, glass pick, terra pick |
-| Random Things | item collector, a chest, an ingot | Incremental: item collector, ghost ingot; a vanilla chest |
-| FTB Quests | the quest book | Incremental: room guide |
-| Void Island Control | the start structure in a void world | the room is built at 0, 200, 0 of a normal world |
+| ProjectE, ProjectEX | EMC, transmutation table and tablet, personal link, collector, power flower, matter tiers, pedestal and time watch, a few tools | Incremental: Transmutation Table, Pocket Transmutation Tablet, Personal EMC Link, Fading Collector, EMC Flower, matter, Matter Pedestal, Watch of Hours |
+| Storage Drawers (creative) | endless item sources | Incremental: Endless Drawer |
+| Thermal Dynamics | item ducts and servos, a line of energy ducts | Incremental: Item Duct, Servo, High-Speed Servo, Energy Duct |
+| Thermal Expansion, Thermal Foundation | a creative energy cell, redstone furnace, upgrade kits, augment, ores, hammers | Incremental: Endless Energy Cell, Powered Furnace, machine kits, Ore Doubling Augment, tin and silver ore, hammers |
+| Ender IO | SAG mill, alloy smelter, capacitors, conduits, lit glass | Incremental: Crusher, Alloy Smelter, capacitors, Item Conduit; stained glass with light blocks |
+| Botania | creative mana pool, open crate, a few items and tools | Incremental: Mana Pool, Open Crate, infused items, Glass Pick, Terra Pick |
+| Random Things | item collector, a chest, an ingot | Incremental: Item Collector, Ghost Ingot; a vanilla chest |
+| FTB Quests | the quest book | Incremental: Room Guide |
+| Void Island Control | the start structure in a void world | the room is built at 0, 200, 0 of an empty world (the importer's data pack makes the Overworld empty) |
 | CraftTweaker scripts | recipes with adventure-mode rules | 26.3 recipe files with `can_place_on` and `can_break` |
-| JEI | recipe lookup | JEI for Horizon |
+| JEI | recipe lookup | JEI for Horizon 0.4.10 (the version for this Nightly) |
 | the rest (libraries, HUD and tweak mods) | nothing the room needs | left out |
 
 ## Where the numbers come from
@@ -31,28 +31,37 @@ rest is read from the pack's files and from the data and code of the mods it use
   1.12 value are left without one, and so are tools and armour.
 - EMC a second: `projectex.cfg` (fading collector 6.7108864e8, final power flower 4.8e13) and the time watch's
   pedestal bonus of 18 in `ProjectE.cfg`.
-- Machines: Thermal Expansion's furnace (2,000 energy an item at 20 a tick, tiers at 1, 1.5, 2.5, 4 and 6 times
-  the power, the ore augment's doubled ore for half the energy again), Ender IO's SAG mill and alloy smelter
-  (30 a tick with a basic capacitor, 150 with an octadic one; 3,600 an ore; the mill's outputs and chances; the
-  End Steel grinding ball), Thermal Dynamics' servos (8 items every 60 ticks, 64 every 10).
+- Power: the room's own line. A creative energy cell gives up to 25,000 a tick through 28 energy ducts, and each
+  machine stores, takes in and uses what the original does.
+- Machines: Thermal Expansion's furnace (2,000 energy an item and 1,500 a dust, at 20, 30, 40, 50 or 60 a tick by
+  tier, less as its store runs low; the ore augment's doubled ore for half the energy again), Ender IO's SAG mill
+  and alloy smelter (30 a tick with a basic capacitor, 150 with an octadic one; 3,600 an ore; the mill's outputs and
+  chances; the End Steel grinding ball), Thermal Dynamics' servos (8 items every 60 ticks, 64 every 10), Ender IO's
+  item conduit (4 every 11).
 - Recipes of the base mods that the room needs and the scripts leave alone: the philosopher's stone and the
   three fuels, dark and red matter, magenta matter, the time watch, the basic capacitor, manaweave cloth,
   storage blocks.
 
 ## Differences from the original
 
-- Machines have no screens: right click loads and unloads them. They need no power, but run at the pace the
-  original gives them with power to spare.
-- Conduits are ducts you switch on; the item collector needs no filter.
+- A machine's screen has one Output button, which sends what it makes into the block below, instead of a setting for
+  each side. There are no redstone settings and no slot to charge items in.
+- The Alloy Smelter does the plain smelting the room uses, not the original's alloys.
+- A Servo works as soon as it is on a duct. A conduit has no screen: a click switches it on and off.
+- The Item Collector needs no filter.
+- A Watch of Hours works on a pedestal, not from a player's hotbar.
 - Hammers break one block at a time, and tools do not wear out.
-- An alloy smelter smelts one stack at a time, not three.
-- Left out of the crusher: cobblestone as a by-product of ore, and nickel from iron ore.
-- The catalyst stone's item-for-item conversions (iron to gold and the like) are not there.
-- The world around the room is a normal Overworld, not a void.
+- The Catalyst Stone's item-for-item conversions (iron to gold and the like) are not there.
+- A broken machine drops what is in it and what it was making. It keeps its tier, not its stored power.
+- Crates and ducts take plain items only from hoppers: a name or an enchantment would be lost on the way.
+- The Overworld is empty around the room, as in the pack. The Nether and the End are the game's own.
 
 ## Status
 
 Playable from a new world of the launcher's IncrementalCraft profile. Each station of the four rooms, the tools
-that open them and every guide entry were checked in game; the list is in the Incremental mod's README. Worlds
-made before the chests were filled (22 glowstone, the pocket table and the watch in the red room's chest) have
-empty ones: start a new world.
+that open them and every guide entry were checked in game; the list is in the Incremental mod's README. Nobody has
+played it from start to finish in one go yet.
+
+**Coming from Incremental 0.1.0:** that version had machines without screens and without power, and furnace, crusher
+and watch numbers that were off. Update the mod, run the importer again, and start a new world: a room built
+before has no power line, so its machines stand still.

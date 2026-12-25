@@ -102,6 +102,7 @@ def state(name, props):
         "botania:pool": M + "mana_pool", "botania:opencrate": M + "open_crate",
         "thermaldynamics:duct_32": M + "item_duct", "enderio:block_conduit_bundle": M + "conduit",
         "enderio:block_alloy_smelter": M + "alloy_smelter", "enderio:block_sag_mill": M + "crusher",
+        "thermalexpansion:cell": M + "energy_cell", "thermaldynamics:duct_0": M + "energy_duct",
     }
     if name in simple:
         return simple[name]
@@ -146,9 +147,8 @@ def adventure(stack):
 def layout(raw):
     d = nbtread.read_nbt(raw)
     palette = d["palette"]
-    out, filled, walls = [], {}, {}
+    out, filled = [], {}
     spawn = (8, 1, 8)
-    power = []
     for b in d["blocks"]:
         entry = palette[b["state"]]
         name, props, pos = entry["Name"], entry.get("Properties", {}), tuple(b["pos"])
@@ -156,15 +156,10 @@ def layout(raw):
         if name == "minecraft:structure_block":
             spawn = pos
             continue
-        if name in ("thermalexpansion:cell", "thermaldynamics:duct_0"):
-            power.append(pos)  # this port's machines need no power: these become wall
-            continue
         new = state(name, props)
         if new is None:
             continue
         filled[pos] = new
-        if "stained_glass" in new:
-            walls[pos] = new
         out.append(("b", pos, new))
         if name == "storagedrawers:customdrawers":
             for drawer in nbt.get("Drawers", []):
@@ -182,11 +177,7 @@ def layout(raw):
         if name == "thermalexpansion:machine":
             out.append(("int", pos, f"Auto {int(nbt.get('EnableOut', 1))}"))
             out.append(("int", pos, f"Lvl {int(nbt.get('Level', 0))}"))
-    for pos in power:
-        near = min(walls, key=lambda w: sum(abs(a - b) for a, b in zip(w, pos)), default=None)
-        new = walls[near] if near else "minecraft:glass"
-        filled[pos] = new
-        out.append(("b", pos, new))
+            out.append(("int", pos, f"energy {int(nbt.get('Energy', 0))}"))
     # The 1.12 walls gave light. Stained glass does not, so the top air layer gets light blocks.
     sx, sy, sz = d["size"]
     roof = max(p[1] for p in filled)
@@ -369,6 +360,16 @@ def emc(text):
 # 26.3's data pack format.
 PACK_FORMAT = 121
 DATAPACK = "incrementalcraft"
+# The pack plays in an empty world with nothing but the room in it (voidislandcontrol.cfg:
+# worldGenType=VOID). It also spares the server thousands of chunks of terrain and animals.
+VOID_WORLD = {
+    "type": "minecraft:overworld",
+    "generator": {
+        "type": "minecraft:flat",
+        "settings": {"biome": "minecraft:the_void", "features": False, "lakes": False, "layers": [],
+                     "structure_overrides": []},
+    },
+}
 
 
 def main():
@@ -397,12 +398,6 @@ def main():
     (out / "layout.txt").write_text(layout_text, encoding="utf-8", newline="\n")
     (out / "guide.txt").write_text(guide_text, encoding="utf-8", newline="\n")
     (out / "emc.txt").write_text(emc_text, encoding="utf-8", newline="\n")
-    # Recipes used to go to config/incremental/recipes; a data pack replaces them.
-    old = out / "recipes"
-    if old.is_dir():
-        for f in old.glob("*.json"):
-            f.unlink()
-        old.rmdir()
     pack = home / "new-world-datapacks" / DATAPACK
     folder = pack / "data" / DATAPACK / "recipe"
     folder.mkdir(parents=True, exist_ok=True)
@@ -413,6 +408,15 @@ def main():
     (pack / "pack.mcmeta").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
     for stem, recipe in found:
         (folder / f"{stem}.json").write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8", newline="\n")
+    world = pack / "data" / "minecraft" / "dimension" / "overworld.json"
+    world.parent.mkdir(parents=True, exist_ok=True)
+    world.write_text(json.dumps(VOID_WORLD, indent=2) + "\n", encoding="utf-8", newline="\n")
+    # An earlier version of this tool put the recipes in config/incremental/recipes: take those out.
+    old = out / "recipes"
+    for stem, _ in found:
+        (old / f"{stem}.json").unlink(missing_ok=True)
+    if old.is_dir() and not any(old.iterdir()):
+        old.rmdir()
     print(f"wrote {home}: layout {layout_text.count(chr(10))} lines, guide "
           f"{guide_text.count('quest' + chr(9))} entries, emc {emc_text.count(chr(10)) - 1} values, "
           f"{len(found)} recipes in the data pack new-world-datapacks/{DATAPACK}")
